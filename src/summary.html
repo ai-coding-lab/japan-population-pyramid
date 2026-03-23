@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary - Japan Population Dynamics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            color: #00ffff;
+            padding: 40px 20px;
+            overflow: hidden;
+        }
+
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        .container {
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Title */
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow:
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 40px #0088ff;
+            letter-spacing: 2px;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #0088ff; }
+            50% { opacity: 0.9; text-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff, 0 0 60px #0088ff; }
+        }
+
+        /* Pyramid Animation */
+        .pyramid-container {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeSlideIn 0.6s ease 1s forwards;
+        }
+
+        .pyramid-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Animated pyramid bars */
+        .bar-male {
+            fill: url(#maleGradient);
+            filter: drop-shadow(0 0 4px #4488ff);
+        }
+
+        .bar-female {
+            fill: url(#femaleGradient);
+            filter: drop-shadow(0 0 4px #ff4488);
+        }
+
+        .bar-male, .bar-female {
+            animation: barPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes barPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* Particle dots in pyramid */
+        .particle {
+            fill: #00ffff;
+            animation: particleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translate(0, 0); opacity: 0.5; }
+            50% { transform: translate(2px, -3px); opacity: 1; }
+        }
+
+        /* Description */
+        .description {
+            font-size: 14px;
+            color: #88cccc;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeSlideIn 0.6s ease 1s forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Prompt Box */
+        .prompt-box {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .prompt-header {
+            font-size: 12px;
+            color: #00ffff;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: fadeSlideIn 0.4s ease 2s forwards;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prompt-header::before {
+            content: '>';
+            color: #00ff88;
+        }
+
+        .prompt-item {
+            font-size: 13px;
+            color: #ccffff;
+            margin-bottom: 10px;
+            padding-left: 16px;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .prompt-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #00ffff;
+        }
+
+        .prompt-item span {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 0;
+            border-right: 2px solid #00ffff;
+        }
+
+        .prompt-item:nth-child(2) span {
+            animation: typing 0.8s steps(25, end) 3s forwards, blink 0.5s step-end 3s 3;
+        }
+
+        .prompt-item:nth-child(3) span {
+            animation: typing 0.8s steps(30, end) 4s forwards, blink 0.5s step-end 4s 3;
+        }
+
+        .prompt-item:nth-child(4) span {
+            animation: typing 0.8s steps(28, end) 5s forwards, blink 0.5s step-end 5s 3;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; border-right-color: transparent; }
+        }
+
+        @keyframes blink {
+            50% { border-right-color: transparent; }
+        }
+
+        /* Data source */
+        .source {
+            font-size: 11px;
+            color: #606080;
+            margin-top: 16px;
+            opacity: 0;
+            animation: fadeSlideIn 0.4s ease 5s forwards;
+        }
+
+        /* Year counter animation */
+        .year-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            animation: yearCount 6s linear infinite;
+        }
+
+        @keyframes yearCount {
+            0% { content: '1950'; }
+            50% { content: '2025'; }
+            100% { content: '2100'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">日本の人口推移<br>1950-2100</h1>
+
+        <div class="pyramid-container">
+            <svg class="pyramid-svg" viewBox="0 0 300 180">
+                <defs>
+                    <linearGradient id="maleGradient" x1="100%" y1="0%" x2="0%" y2="0%">
+                        <stop offset="0%" style="stop-color:#4488ff;stop-opacity:0.3" />
+                        <stop offset="100%" style="stop-color:#4488ff;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="femaleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#ff4488;stop-opacity:0.3" />
+                        <stop offset="100%" style="stop-color:#ff4488;stop-opacity:1" />
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Center line -->
+                <line x1="150" y1="10" x2="150" y2="170" stroke="#00ffff" stroke-width="1" opacity="0.3"/>
+
+                <!-- Male bars (left) - animated width -->
+                <rect class="bar-male" x="60" y="15" width="85" height="10" rx="2" style="animation-delay: 0s;">
+                    <animate attributeName="width" values="85;75;85" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="50" y="30" width="95" height="10" rx="2" style="animation-delay: 0.1s;">
+                    <animate attributeName="width" values="95;85;95" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="40" y="45" width="105" height="10" rx="2" style="animation-delay: 0.2s;">
+                    <animate attributeName="width" values="105;95;105" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="35" y="60" width="110" height="10" rx="2" style="animation-delay: 0.3s;">
+                    <animate attributeName="width" values="110;100;110" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="30" y="75" width="115" height="10" rx="2" style="animation-delay: 0.4s;">
+                    <animate attributeName="width" values="115;125;115" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="25" y="90" width="120" height="10" rx="2" style="animation-delay: 0.5s;">
+                    <animate attributeName="width" values="120;130;120" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="35" y="105" width="110" height="10" rx="2" style="animation-delay: 0.6s;">
+                    <animate attributeName="width" values="110;100;110" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="50" y="120" width="95" height="10" rx="2" style="animation-delay: 0.7s;">
+                    <animate attributeName="width" values="95;85;95" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="70" y="135" width="75" height="10" rx="2" style="animation-delay: 0.8s;">
+                    <animate attributeName="width" values="75;65;75" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-male" x="100" y="150" width="45" height="10" rx="2" style="animation-delay: 0.9s;">
+                    <animate attributeName="width" values="45;35;45" dur="4s" repeatCount="indefinite"/>
+                </rect>
+
+                <!-- Female bars (right) -->
+                <rect class="bar-female" x="155" y="15" width="90" height="10" rx="2" style="animation-delay: 0s;">
+                    <animate attributeName="width" values="90;80;90" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="30" width="100" height="10" rx="2" style="animation-delay: 0.1s;">
+                    <animate attributeName="width" values="100;90;100" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="45" width="110" height="10" rx="2" style="animation-delay: 0.2s;">
+                    <animate attributeName="width" values="110;100;110" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="60" width="115" height="10" rx="2" style="animation-delay: 0.3s;">
+                    <animate attributeName="width" values="115;105;115" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="75" width="120" height="10" rx="2" style="animation-delay: 0.4s;">
+                    <animate attributeName="width" values="120;130;120" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="90" width="125" height="10" rx="2" style="animation-delay: 0.5s;">
+                    <animate attributeName="width" values="125;135;125" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="105" width="115" height="10" rx="2" style="animation-delay: 0.6s;">
+                    <animate attributeName="width" values="115;105;115" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="120" width="100" height="10" rx="2" style="animation-delay: 0.7s;">
+                    <animate attributeName="width" values="100;90;100" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="135" width="80" height="10" rx="2" style="animation-delay: 0.8s;">
+                    <animate attributeName="width" values="80;70;80" dur="4s" repeatCount="indefinite"/>
+                </rect>
+                <rect class="bar-female" x="155" y="150" width="50" height="10" rx="2" style="animation-delay: 0.9s;">
+                    <animate attributeName="width" values="50;40;50" dur="4s" repeatCount="indefinite"/>
+                </rect>
+
+                <!-- Floating particles -->
+                <circle class="particle" cx="80" cy="80" r="2" style="animation-delay: 0s;"/>
+                <circle class="particle" cx="120" cy="100" r="1.5" style="animation-delay: 0.5s;"/>
+                <circle class="particle" cx="60" cy="120" r="2" style="animation-delay: 1s;"/>
+                <circle class="particle" cx="180" cy="70" r="2" style="animation-delay: 0.3s;"/>
+                <circle class="particle" cx="220" cy="95" r="1.5" style="animation-delay: 0.8s;"/>
+                <circle class="particle" cx="200" cy="130" r="2" style="animation-delay: 1.2s;"/>
+
+                <!-- Labels -->
+                <text x="40" y="175" fill="#4488ff" font-size="10" opacity="0.7">MALE</text>
+                <text x="230" y="175" fill="#ff4488" font-size="10" opacity="0.7">FEMALE</text>
+            </svg>
+        </div>
+
+        <p class="description">
+            150年間の日本の人口構造の変化を<br>
+            パーティクルシミュレーションで可視化
+        </p>
+
+        <div class="prompt-box">
+            <div class="prompt-header">プロンプト(要約)</div>
+            <div class="prompt-item"><span>5歳階級×男女別の人口ピラミッド描画</span></div>
+            <div class="prompt-item"><span>ネオン発光パーティクル + 崩壊エフェクト</span></div>
+            <div class="prompt-item"><span>HUD表示（高齢化率・警告グリッド）</span></div>
+        </div>
+
+        <p class="source">Data: UN World Population Prospects 2024</p>
+    </div>
+</body>
+</html>
